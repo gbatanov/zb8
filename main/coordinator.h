@@ -34,20 +34,26 @@
 // Настройки UART0 и протокола
 #define PROTO_UART_NUM UART_NUM_0
 #define PROTO_UART_BAUD 115200
-#define PROTO_MAX_PAYLOAD 255
+#define PROTO_MAX_PAYLOAD 250
 
 #define ZNP_SOF 0xFE
 #define ZNP_MAX_DATA 255
 
 #define ZDO_BIND_REQ   0x2521
+#define ZDO_BIND_REQ_SRSP   0x6521
 #define ZDO_MGMT_PERMIT_JOIN_REQ 0x2536
 #define ZDO_MGMT_PERMIT_JOIN_SRSP 0x6536
 #define ZDO_MGMT_PERMIT_JOIN_RSP 0x45b6
 #define ZDO_PERMIT_JOIN_IND 0x45cb
+#define ZDO_STATE_CHANGE_IND 0x45c0
 #define SYS_RESET_REQ 0x4100
+#define SYS_RESET_IND 0x4180
 #define SYS_PING 0x2101
+#define SYS_OSAL_NV_WRITE 0x2109
+#define SYS_OSAL_NV_WRITE_SRSP 0x6109
 #define AF_DATA_CONFIRM 0x4480
 #define AF_DATA_REQUEST 0x2401 
+#define UTIL_GET_DEVICE_INFO 0x2700
 
 typedef struct {
     uint16_t cmd;
@@ -71,3 +77,4 @@ void proto_rx_task(void *arg);
 void esp_zb_task(void *pvParameters);
 void znp_send_sys_reset_ind(void);
 void bridge_enqueue_to_pc(uint16_t cmd, const uint8_t *payload, uint16_t len);
+void znp_send_state_change_ind(void);

@@ -20,10 +20,11 @@ static void znp_handle_command(uint16_t cmd_id, const uint8_t *payload, uint8_t 
 
     switch (cmd_id)
     {
-    case 0x4100: // SYS_RESET_REQ
+    case SYS_RESET_REQ: //0x4100: 
         ESP_LOGW(TAG, "Rebooting by SYS_RESET_REQ...");
         vTaskDelay(pdMS_TO_TICKS(50));
         esp_restart();
+        // Небольшая пауза и отправка SYS_RESET_IND при рестарте
         break;
 
     case 0x2101: // SYS_PING (пример синхронного ответа SRSP = 0x6101)
@@ -32,7 +33,7 @@ static void znp_handle_command(uint16_t cmd_id, const uint8_t *payload, uint8_t 
         bridge_enqueue_to_pc(0x6101, caps, sizeof(caps));
         break;
     }
-    case ZDO_MGMT_PERMIT_JOIN_REQ:
+    case ZDO_MGMT_PERMIT_JOIN_REQ: // 0x2536
     {
         uint8_t duration = 60; // значение по умолчанию, если len < 4
         if (len >= 4)
@@ -42,19 +43,16 @@ static void znp_handle_command(uint16_t cmd_id, const uint8_t *payload, uint8_t 
 
         ESP_LOGI(TAG, "ZDO_MGMT_PERMIT_JOIN_REQ: duration=%u sec", duration);
 
-        // 1. Открываем (или закрываем при duration == 0) сеть в стеке ESP-Zigbee
+        // Открываем (или закрываем при duration == 0) сеть в стеке ESP-Zigbee
         esp_zigbee_lock_acquire(portMAX_DELAY);
         esp_err_t err = ezb_bdb_open_network(duration);
         esp_zigbee_lock_release();
 
         uint8_t status = (err == ESP_OK) ? 0x00 : 0x01;
 
-        // 1. Ставим в очередь синхронный ответ SRSP (0x6536)
-        bridge_enqueue_to_pc(0x6536, &status, 1);
+        // Ставим в очередь синхронный ответ SRSP (0x6536)
+        bridge_enqueue_to_pc(ZDO_MGMT_PERMIT_JOIN_SRSP, &status, 1);
 
-        // 2. Ставим в очередь асинхронное подтверждение ZDO_MGMT_PERMIT_JOIN_RSP (0x45B6)
-        //        uint8_t rsp_payload[] = {0x00, 0x00, status};
-        //       bridge_enqueue_to_pc(0x45B6, rsp_payload, sizeof(rsp_payload));
         break;
     }
     case ZDO_BIND_REQ: // 0x2521 ZDO_BIND_REQ -> SRSP 0x6521
@@ -96,7 +94,7 @@ static void znp_handle_command(uint16_t cmd_id, const uint8_t *payload, uint8_t 
             }
         }
 
-        bridge_enqueue_to_pc(0x6521, &status, 1);
+        bridge_enqueue_to_pc(ZDO_BIND_REQ_SRSP, &status, 1);
         break;
     }
     case 0x2505: // ZDO_ACTIVE_EP_REQ -> SRSP 0x6505
@@ -176,7 +174,7 @@ static void znp_handle_command(uint16_t cmd_id, const uint8_t *payload, uint8_t 
             uint16_t cluster_id = (uint16_t)(*(payload + 4)) | ((uint16_t)(*(payload + 5)) << 8);
             uint8_t trans_id = *(payload + 6);
             uint8_t radius = *(payload + 8);
-            uint8_t  data_len   = (uint8_t)(len - 10); // в Go 9-й байт содержит полную длину payload, поэтому длина ZCL = len - 10
+            uint8_t data_len = (uint8_t)(len - 10); // в Go 9-й байт содержит полную длину payload, поэтому длина ZCL = len - 10
 
             last_af_trans_id = trans_id;
 
@@ -202,6 +200,11 @@ static void znp_handle_command(uint16_t cmd_id, const uint8_t *payload, uint8_t 
         bridge_enqueue_to_pc(0x6401, &status, 1);
         break;
     }
+    case SYS_OSAL_NV_WRITE:
+    {
+        bridge_enqueue_to_pc(cmd_id + 0x4000, 0x00, 1);
+    }
+    break;
 
     default:
         ESP_LOGW(TAG, "Unhandled command: 0x%04X", cmd_id);

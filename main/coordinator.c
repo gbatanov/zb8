@@ -207,6 +207,7 @@ static bool zb_app_signal_handler(const ezb_app_signal_t *app_signal)
         {
             ESP_LOGI(TAG, "Factory new start, forming network...");
             ezb_bdb_start_top_level_commissioning(EZB_BDB_MODE_NETWORK_FORMATION);
+            znp_send_state_change_ind();
         }
         break;
 
@@ -214,6 +215,7 @@ static bool zb_app_signal_handler(const ezb_app_signal_t *app_signal)
         if (signal_params.bdb->status == EZB_ERR_NONE)
         {
             log_nwk_info("Network restored from NVS");
+            znp_send_state_change_ind();
         }
         else
         {
@@ -227,6 +229,7 @@ static bool zb_app_signal_handler(const ezb_app_signal_t *app_signal)
             log_nwk_info("Network formed successfully");
             setup_coord_trust_center_addr();
             ezb_bdb_start_top_level_commissioning(EZB_BDB_MODE_NETWORK_STEERING);
+            znp_send_state_change_ind();
         }
         else
         {

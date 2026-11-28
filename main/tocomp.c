@@ -8,6 +8,12 @@ volatile uint8_t waiting_ack_seq = 0;
 
 extern const char *TAG;
 
+void znp_send_state_change_ind(void)
+{
+    // Отправляем хосту AREQ: ZDO_STATE_CHANGE_IND (0x09 = DEV_ZB_COORD)
+    const uint8_t zdo_state_coord[] = {0x09};
+    bridge_enqueue_to_pc(ZDO_STATE_CHANGE_IND, zdo_state_coord, sizeof(zdo_state_coord));
+}
 
 // Отправка SYS_RESET_IND (0x4180) при запуске координатора
 void znp_send_sys_reset_ind(void)
@@ -18,7 +24,7 @@ void znp_send_sys_reset_ind(void)
         0x08, // ProductID: 8
         0x08, // MajorRel: 8
         0x01, // MinorRel: 1
-        0x02  // MaintRel: 2
+        0x02  // MaintRel: 4
     };
     bridge_enqueue_to_pc(0x4180, payload, sizeof(payload));
 }
