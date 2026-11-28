@@ -1,0 +1,11 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "ESP-IDF: Export & Reconfigure",
+            "type": "shell",
+            "command": "get_idf && idf.py reconfigure",
+            "problemMatcher": []
+        }
+    ]
+}
