@@ -8,6 +8,12 @@ volatile uint8_t waiting_ack_seq = 0;
 
 extern const char *TAG;
 
+void send_permit_join_state(uint8_t duration){
+   const uint8_t permit_state[] = {duration};
+    bridge_enqueue_to_pc(ZDO_PERMIT_JOIN_IND, permit_state, sizeof(permit_state));
+
+}
+
 void znp_send_state_change_ind(void)
 {
     // Отправляем хосту AREQ: ZDO_STATE_CHANGE_IND (0x09 = DEV_ZB_COORD)
@@ -24,7 +30,7 @@ void znp_send_sys_reset_ind(void)
         0x08, // ProductID: 8
         0x08, // MajorRel: 8
         0x01, // MinorRel: 1
-        0x02  // MaintRel: 4
+        0x06  // MaintRel: 6
     };
     bridge_enqueue_to_pc(0x4180, payload, sizeof(payload));
 }

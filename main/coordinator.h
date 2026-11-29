@@ -78,3 +78,4 @@ void esp_zb_task(void *pvParameters);
 void znp_send_sys_reset_ind(void);
 void bridge_enqueue_to_pc(uint16_t cmd, const uint8_t *payload, uint16_t len);
 void znp_send_state_change_ind(void);
+void send_permit_join_state(uint8_t duration);

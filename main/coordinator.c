@@ -21,7 +21,7 @@ static bool bridge_aps_data_ind_cb(const ezb_apsde_data_ind_t *ind)
     uint16_t src_short = (ind->src_address.addr_mode == EZB_ADDR_MODE_SHORT)
                              ? ind->src_address.u.short_addr
                              : 0xFFFF;
-
+    ESP_LOGI(TAG, "aps_data input short_addr 0x%04X", src_short);
     // 1. Системные ZDO-сообщения (Profile ID == 0x0000)
     if (ind->profile_id == 0x0000)
     {
@@ -54,7 +54,7 @@ static bool bridge_aps_data_ind_cb(const ezb_apsde_data_ind_t *ind)
                 *(znp_zdo + 1) = (uint8_t)((src_short >> 8) & 0xFF);
                 memcpy(znp_zdo + 2, ind->asdu + 1, payload_len);
                 bridge_enqueue_to_pc(znp_cmd, znp_zdo, payload_len + 2);
-                ESP_LOGI(TAG, "znp_cmd 0x%04X", znp_cmd);
+                ESP_LOGI(TAG, "aps_data znp_cmd 0x%04X", znp_cmd);
             }
         }
         return false;
@@ -86,9 +86,11 @@ static bool bridge_aps_data_ind_cb(const ezb_apsde_data_ind_t *ind)
         out[idx++] = (uint8_t)(src_short & 0xFF);
         out[idx++] = (uint8_t)((src_short >> 8) & 0xFF);
 
+        ESP_LOGI(TAG, "aps_data short_addr 0x%04X", src_short);
         // SrcEndpoint, DstEndpoint
         out[idx++] = ind->src_endpoint;
         out[idx++] = ind->dst_endpoint;
+        ESP_LOGI(TAG, "aps_data ep 0x%02X", ind->src_endpoint);
 
         // WasBroadcast, LinkQuality, SecurityUse
         out[idx++] = 0x00;
@@ -172,6 +174,7 @@ static void coordinator_register_endpoint(void)
     // Добавляем клиентские кластеры для приёма отчётов и команд (обязательный набор)
     ezb_af_endpoint_add_cluster_desc(ep_desc, ezb_zcl_power_config_create_cluster_desc(NULL, EZB_ZCL_CLUSTER_CLIENT));
     ezb_af_endpoint_add_cluster_desc(ep_desc, ezb_zcl_on_off_create_cluster_desc(NULL, EZB_ZCL_CLUSTER_CLIENT));
+    ezb_af_endpoint_add_cluster_desc(ep_desc, ezb_zcl_on_off_create_cluster_desc(NULL, EZB_ZCL_CLUSTER_SERVER));
     ezb_af_endpoint_add_cluster_desc(ep_desc, ezb_zcl_ias_zone_create_cluster_desc(NULL, EZB_ZCL_CLUSTER_CLIENT));
     ezb_af_endpoint_add_cluster_desc(ep_desc, ezb_zcl_level_create_cluster_desc(NULL, EZB_ZCL_CLUSTER_CLIENT));
     ezb_af_endpoint_add_cluster_desc(ep_desc, ezb_zcl_occupancy_sensing_create_cluster_desc(NULL, EZB_ZCL_CLUSTER_CLIENT));
@@ -179,7 +182,7 @@ static void coordinator_register_endpoint(void)
     ezb_af_device_desc_register(dev_desc);
 }
 
-// Обработчик сообщзений от Zigbee
+// Обработчик сообщений от Zigbee
 static bool zb_app_signal_handler(const ezb_app_signal_t *app_signal)
 {
     ezb_app_signal_type_t signal_type = ezb_app_signal_get_type(app_signal);
@@ -266,8 +269,8 @@ static bool zb_app_signal_handler(const ezb_app_signal_t *app_signal)
     }
 
     case EZB_NWK_SIGNAL_PERMIT_JOIN_STATUS:
-        // TODO: отправить сообщение в приложение о статусе
         ESP_LOGI(TAG, "Permit Join status: %u sec", signal_params.permit_join->duration);
+        send_permit_join_state(signal_params.permit_join->duration);
         break;
 
     default:
@@ -298,7 +301,7 @@ void esp_zb_task(void *pvParameters)
 
     ESP_ERROR_CHECK(ezb_bdb_set_primary_channel_set(ZB_CHANNELS_MASK));
     ESP_ERROR_CHECK(ezb_bdb_set_secondary_channel_set(0));
-    /* Set default allowed network channels */
+    // Set default allowed network channels
     ESP_ERROR_CHECK(ezb_set_channel_mask(ZB_CHANNELS_MASK));
 
     static const uint8_t zigbee_alliance09_key[16] = {
@@ -320,9 +323,9 @@ void esp_zb_task(void *pvParameters)
     ezb_aps_secur_enable_distributed_security(true);
     ezb_af_node_desc_set_manuf_code(0x115F); // TODO: делать только для Aqara
 
-    // Регистрация обработчика всех входящих ZCL-событий и ответов
     setup_coord_trust_center_addr();
 
+    // Регистрация обработчика всех входящих ZCL-событий и ответов
     ezb_app_signal_add_handler(zb_app_signal_handler);
     coordinator_register_endpoint();
 
