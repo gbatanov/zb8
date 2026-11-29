@@ -12,10 +12,11 @@ volatile bool is_first_rx_packet = true;
 
 volatile uint8_t last_af_trans_id = 0; // последний номер транзакции
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-ezb_err_t ezb_mac_set_transaction_persistence_time(uint32_t us);
+    ezb_err_t ezb_mac_set_transaction_persistence_time(uint32_t us);
 
 #ifdef __cplusplus
 }
@@ -329,7 +330,7 @@ void esp_zb_task(void *pvParameters)
 
     // Set default network type
     ezb_aps_secur_enable_distributed_security(true);
- //   ezb_af_node_desc_set_manuf_code(0x115F); // TODO: делать только для Aqara
+    ezb_af_node_desc_set_manuf_code(0x115F); // Без этого реле Aqaera не работает!!!
 
     setup_coord_trust_center_addr();
 

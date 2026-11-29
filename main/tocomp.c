@@ -27,10 +27,10 @@ void znp_send_sys_reset_ind(void)
     uint8_t payload[6] = {
         0x00, // Reason: Power-up  TODO: добавить REBOOT
         0x02, // TransportRev: 2 , дожно быть всегда 2 для совместимости с координаторами TI
-        0x08, // ProductID: 8
-        0x08, // MajorRel: 8
-        0x01, // MinorRel: 1
-        0x06  // MaintRel: 6
+        0x08, // ProductID
+        0x08, // MajorRel
+        0x01, // MinorRel
+        0x07  // MaintRel
     };
     bridge_enqueue_to_pc(0x4180, payload, sizeof(payload));
 }
