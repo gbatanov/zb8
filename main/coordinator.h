@@ -4,6 +4,7 @@
 #include <string.h>
 #include <inttypes.h>
 
+#include "ezbee/core.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"

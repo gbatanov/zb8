@@ -202,7 +202,7 @@ static void znp_handle_command(uint16_t cmd_id, const uint8_t *payload, uint8_t 
     }
     case SYS_OSAL_NV_WRITE:
     {
-        bridge_enqueue_to_pc(cmd_id + 0x4000, 0x00, 1);
+        bridge_enqueue_to_pc(SYS_OSAL_NV_WRITE_SRSP, 0x00, 1);
     }
     break;
 

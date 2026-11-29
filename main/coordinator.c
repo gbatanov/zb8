@@ -11,7 +11,15 @@ uint8_t last_rx_seq = 0xFF;
 volatile bool is_first_rx_packet = true;
 
 volatile uint8_t last_af_trans_id = 0; // последний номер транзакции
+#ifdef __cplusplus
+extern "C" {
+#endif
 
+ezb_err_t ezb_mac_set_transaction_persistence_time(uint32_t us);
+
+#ifdef __cplusplus
+}
+#endif
 // Перехватчики APSDE-DATA стека EZBEE
 static bool bridge_aps_data_ind_cb(const ezb_apsde_data_ind_t *ind)
 {
@@ -321,7 +329,7 @@ void esp_zb_task(void *pvParameters)
 
     // Set default network type
     ezb_aps_secur_enable_distributed_security(true);
-    ezb_af_node_desc_set_manuf_code(0x115F); // TODO: делать только для Aqara
+ //   ezb_af_node_desc_set_manuf_code(0x115F); // TODO: делать только для Aqara
 
     setup_coord_trust_center_addr();
 
@@ -331,6 +339,21 @@ void esp_zb_task(void *pvParameters)
 
     ezb_apsde_data_indication_handler_register(bridge_aps_data_ind_cb);
     ezb_apsde_data_confirm_handler_register(bridge_aps_data_cnf_cb);
+
+    ezb_mem_config_t mem_cfg = {
+        .buffer_pool_size = 160, // По умолчанию 80; увеличиваем вдвое для пачек команд
+        // Остальные поля со значением 0 оставят настройки по умолчанию [15.14.22]
+    };
+    ezb_config_memory(&mem_cfg);
+
+    // Устанавливаем 15 секунд (15 000 000 мкс).
+    // По умолчанию в стандарте IEEE 802.15.4 это значение равно ~7.68 сек.
+    // Допустимый диапазон: [0, 0x3BFFC400] (до ~16.7 минут).
+    ezb_err_t err = ezb_mac_set_transaction_persistence_time(15000000);
+    if (err != EZB_ERR_NONE)
+    {
+        ESP_LOGE(TAG, "Failed to set MAC persistence time: 0x%x", err);
+    }
 
     ESP_ERROR_CHECK(esp_zigbee_start(false));
     esp_zigbee_launch_mainloop();
