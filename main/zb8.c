@@ -9,6 +9,8 @@ const char *TAG = "GSB_ZB8_NCP";
 
 void app_main(void)
 {
+     light_driver_init(LIGHT_DEFAULT_ON);
+
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND)
     {
@@ -36,5 +38,10 @@ void app_main(void)
     xTaskCreate(proto_rx_task, "proto_rx", 4096, NULL, 10, NULL);
     xTaskCreate(proto_tx_task, "proto_tx", 4096, NULL, 9, NULL);
     xTaskCreate(esp_zb_task, "zb_main", 8192, NULL, 5, NULL);
+
+    light_driver_set_green(5);
+    light_driver_set_red(5);
+    light_driver_set_blue(5);
+    light_driver_set_power(1);
 }
 

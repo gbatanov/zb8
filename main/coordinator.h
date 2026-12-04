@@ -23,6 +23,7 @@
 #include "ezbee/zcl.h"
 #include "ezbee/zdo/zdo_bind_mgmt.h"
 #include "ezbee/zdo/zdo_dev_srv_disc.h"
+#include "light_driver.h"
 
 // Настройки ZIGBEE 
 #define MAX_CHILDREN 32

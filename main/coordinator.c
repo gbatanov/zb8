@@ -280,6 +280,18 @@ static bool zb_app_signal_handler(const ezb_app_signal_t *app_signal)
     case EZB_NWK_SIGNAL_PERMIT_JOIN_STATUS:
         ESP_LOGI(TAG, "Permit Join status: %u sec", signal_params.permit_join->duration);
         send_permit_join_state(signal_params.permit_join->duration);
+        if (signal_params.permit_join->duration > 0)
+        {
+            light_driver_set_green(10);
+            light_driver_set_red(0);
+        }
+        else
+        {
+            light_driver_set_green(2);
+            light_driver_set_red(2);
+        }
+        light_driver_set_blue(2);
+        light_driver_set_power(1);
         break;
 
     default:
