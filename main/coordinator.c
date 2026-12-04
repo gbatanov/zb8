@@ -330,8 +330,8 @@ void esp_zb_task(void *pvParameters)
 
     // Set default network type
     ezb_aps_secur_enable_distributed_security(true);
-    ezb_af_node_desc_set_manuf_code(0x115F); // Без этого реле Aqaera не работает!!!
-
+    //   ezb_af_node_desc_set_manuf_code(0x115F); // Без этого реле Aqara не работает!!!
+    ezb_af_node_desc_set_manuf_code(0x1286); // Sonoff
     setup_coord_trust_center_addr();
 
     // Регистрация обработчика всех входящих ZCL-событий и ответов
@@ -355,6 +355,10 @@ void esp_zb_task(void *pvParameters)
     {
         ESP_LOGE(TAG, "Failed to set MAC persistence time: 0x%x", err);
     }
+
+    int8_t power = 0;
+    ezb_get_tx_power(&power);
+    ESP_LOGI(TAG, "TX power %d dBm", power);
 
     ESP_ERROR_CHECK(esp_zigbee_start(false));
     esp_zigbee_launch_mainloop();
